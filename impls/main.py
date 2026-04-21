@@ -1,8 +1,12 @@
 import json
 import os
 import random
+import ssl
 import time
 from collections import defaultdict
+
+# 跳过SSL证书验证（解决macOS证书问题）
+ssl._create_default_https_context = ssl._create_unverified_context
 
 import jax
 import numpy as np
@@ -45,7 +49,8 @@ config_flags.DEFINE_config_file('agent', 'agents/gciql.py', lock_config=False)
 def main(_):
     # Set up logger.
     exp_name = get_exp_name(FLAGS.seed)
-    setup_wandb(project='OGBench', group=FLAGS.run_group, name=exp_name)
+    wandb_mode = 'disabled' if os.environ.get('WANDB_DISABLED', '0') == '1' else 'online'
+    setup_wandb(project='OGBench', group=FLAGS.run_group, name=exp_name, mode=wandb_mode)
 
     FLAGS.save_dir = os.path.join(FLAGS.save_dir, wandb.run.project, FLAGS.run_group, exp_name)
     os.makedirs(FLAGS.save_dir, exist_ok=True)

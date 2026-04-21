@@ -76,18 +76,26 @@ class FrameStackWrapper(gymnasium.Wrapper):
         return self.get_observation(), reward, terminated, truncated, info
 
 
-def make_env_and_datasets(dataset_name, frame_stack=None):
+def make_env_and_datasets(dataset_name, frame_stack=None, dataset_dir=None):
     """Make OGBench environment and datasets.
 
     Args:
         dataset_name: Name of the dataset.
         frame_stack: Number of frames to stack.
+        dataset_dir: Directory to save/load datasets. Defaults to project data directory.
 
     Returns:
         A tuple of the environment, training dataset, and validation dataset.
     """
+    # Default to project data directory if not specified.
+    if dataset_dir is None:
+        import os
+        impls_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        dataset_dir = os.path.join(impls_dir, '..', 'data')
+
     # Use compact dataset to save memory.
-    env, train_dataset, val_dataset = ogbench.make_env_and_datasets(dataset_name, compact_dataset=True)
+    env, train_dataset, val_dataset = ogbench.make_env_and_datasets(
+        dataset_name, compact_dataset=True, dataset_dir=dataset_dir)
     train_dataset = Dataset.create(**train_dataset)
     val_dataset = Dataset.create(**val_dataset)
 
